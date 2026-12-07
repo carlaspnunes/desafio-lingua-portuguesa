@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desafio da Língua Portuguesa • Quiz ao vivo</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#10152f;--panel:#1c2450;--ink:#fff;--muted:#c5cbea;--gold:#ffd34e;--pink:#e94b91;--blue:#3185ed;--green:#20b987;--red:#e95059}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273b7a 0,#141b3c 48%,#090d20 100%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
+header{padding:20px 16px 8px;text-align:center}header .eyebrow{color:var(--gold);font-weight:900;letter-spacing:3px;font-size:.75rem}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.05;margin:8px 0}header p{color:var(--muted);margin:8px 0}
+main{max-width:900px;margin:auto;padding:12px 16px 40px}.panel{background:#1a2349ed;border:1px solid #ffffff22;border-radius:22px;padding:22px;box-shadow:0 18px 50px #0005;margin:12px 0}
+button,input{font:inherit;border-radius:12px;border:0;padding:14px 16px}input{width:100%;background:#fff;color:#172044;margin:8px 0 14px}button{cursor:pointer;font-weight:850;color:#10152f;background:var(--gold);box-shadow:0 4px 0 #b18a1e;transition:.15s}button:active{transform:translateY(3px);box-shadow:0 1px 0 #b18a1e}button.secondary{background:#dce6ff;box-shadow:0 4px 0 #8ba2d5}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1;min-width:150px}
+.hidden{display:none!important}.muted{color:var(--muted)}.bigcode{font-size:2.5rem;letter-spacing:8px;color:var(--gold);font-weight:950;text-align:center;padding:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{background:#111936;border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:1.4rem;color:var(--gold)}.stat small{color:var(--muted)}
+.qtop{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-weight:800}.timer{font-size:1.3rem;color:var(--gold)}.track{height:9px;background:#0b1230;border-radius:99px;overflow:hidden;margin:12px 0}.track span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#20d4a1,#ffd34e);transition:width .25s}
+.question{font-size:clamp(1.25rem,3.5vw,2rem);font-weight:900;text-align:center;margin:22px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{min-height:76px;text-align:left;color:white;box-shadow:none;border:2px solid #ffffff22;display:flex;gap:12px;align-items:center;font-size:1rem}.answer:nth-child(1){background:#d94358}.answer:nth-child(2){background:#2876d8}.answer:nth-child(3){background:#169e79}.answer:nth-child(4){background:#b47716}.answer .letter{background:#0003;padding:7px 10px;border-radius:9px;font-weight:950}.answer.selected{outline:4px solid white}.answer.correct{outline:4px solid #75f3bb}.answer.wrong{opacity:.45}
+.feedback{text-align:center;font-weight:900;font-size:1.25rem;padding:14px}.ranking{width:100%;border-collapse:collapse}.ranking td,.ranking th{padding:11px 8px;border-bottom:1px solid #ffffff18;text-align:left}.ranking th{color:var(--gold)}.ranknum{font-weight:950;color:var(--gold);width:40px}.pill{display:inline-block;background:#0e1738;border-radius:99px;padding:5px 10px;color:var(--muted);font-size:.85rem}
+footer{text-align:center;color:#9eabd5;font-size:.8rem;padding:10px}
+@media(max-width:560px){.answers{grid-template-columns:1fr}.panel{padding:17px}.stats{gap:6px}.stat{padding:9px 4px}.stat b{font-size:1.15rem}}
+</style></head>
+<body>
+<header><div class="eyebrow">QUIZ AO VIVO • 4º E 5º ANO</div><h1>🏆 DESAFIO DA<br> LÍNGUA PORTUGUESA</h1><p>Aprender também pode ser uma competição divertida!</p></header>
+<main>
+<section id="home" class="panel">
+<h2>Como você vai jogar?</h2><p class="muted">O professor cria a sala. Os participantes entram com o código da partida.</p>
+<div class="actions"><button onclick="show('hostSetup')">🎤 Sou o professor</button><button class="secondary" onclick="show('joinSetup')">📱 Quero participar</button></div>
+<p class="muted" style="font-size:.82rem;margin-top:18px">Dica: o professor deve manter esta página aberta durante toda a partida.</p>
+</section>
+<section id="hostSetup" class="panel hidden">
+<h2>🎤 Criar sala do professor</h2><label>Nome do professor</label><input id="hostName" maxlength="24" placeholder="Ex.: Professor(a)">
+<div class="actions"><button onclick="createRoom()">Criar sala ao vivo</button><button class="secondary" onclick="show('home')">Voltar</button></div><p id="hostStatus" class="muted"></p>
+</section>
+<section id="joinSetup" class="panel hidden">
+<h2>📱 Entrar na partida</h2><label>Seu nome</label><input id="playerName" maxlength="20" placeholder="Digite seu nome">
+<label>Código da sala</label><input id="roomCode" maxlength="6" placeholder="Ex.: 482193" inputmode="numeric">
+<div class="actions"><button onclick="joinRoom()">Entrar na sala</button><button class="secondary" onclick="show('home')">Voltar</button></div><p id="joinStatus" class="muted"></p>
+</section>
+<section id="hostLobby" class="panel hidden">
+<h2>🎉 Sala criada! Compartilhe o código</h2><div class="bigcode" id="displayCode">------</div><p class="muted" style="text-align:center">Os alunos devem abrir o mesmo endereço do jogo e digitar este código.</p>
+<div class="stats"><div class="stat"><b id="playerCount">0</b><small>jogadores</small></div><div class="stat"><b>10</b><small>perguntas</small></div><div class="stat"><b>20s</b><small>por pergunta</small></div></div>
+<h3>Participantes</h3><div id="lobbyNames" class="muted">Aguardando jogadores...</div>
+<button style="width:100%;margin-top:18px" onclick="startGame()">🚀 Iniciar partida</button>
+</section>
+<section id="playerLobby" class="panel hidden">
+<h2>Você está na sala! 🎉</h2><div class="bigcode" id="playerRoom"></div><p id="playerWelcome" style="text-align:center"></p><p class="muted" style="text-align:center">Aguarde o professor iniciar o jogo. Não feche esta página.</p><div class="pill">Conectado à partida</div>
+</section>
+<section id="hostGame" class="panel hidden">
+<div class="qtop"><span id="hostProgress">PERGUNTA 1 DE 10</span><span class="timer" id="hostTimer">20s</span></div><div class="track"><span id="hostBar"></span></div><div class="question" id="hostQuestion"></div><div class="answers" id="hostAnswers"></div>
+<div class="stats"><div class="stat"><b id="answeredCount">0</b><small>respostas recebidas</small></div><div class="stat"><b id="hostPlayers">0</b><small>jogadores</small></div><div class="stat"><b id="hostRound">1/10</b><small>rodada</small></div></div>
+<div id="hostFeedback" class="feedback muted">Aguardando respostas...</div><div class="actions"><button id="revealBtn" onclick="revealQuestion()" disabled>Encerrar tempo e revelar</button><button id="nextBtn" class="secondary hidden" onclick="nextQuestion()">Próxima pergunta →</button></div>
+</section>
+<section id="playerGame" class="panel hidden">
+<div class="qtop"><span id="playerProgress">PERGUNTA 1 DE 10</span><span class="timer" id="playerTimer">20s</span></div><div class="track"><span id="playerBar"></span></div><div class="question" id="playerQuestion"></div><div class="answers" id="playerAnswers"></div><div id="playerFeedback" class="feedback muted">Escolha sua resposta!</div><p class="muted" style="text-align:center">Sua pontuação: <b id="myScore">0</b></p>
+</section>
+<section id="hostResults" class="panel hidden">
+<h2>🏆 Placar final</h2><p class="muted">Parabéns a todos os participantes!</p><div id="podium" class="bigcode"></div><table class="ranking"><thead><tr><th>#</th><th>Jogador</th><th>Pontos</th><th>Acertos</th></tr></thead><tbody id="finalRows"></tbody></table><div class="actions" style="margin-top:18px"><button onclick="location.reload()">Jogar novamente</button></div>
+</section>
+<section id="playerResults" class="panel hidden">
+<h2>🏁 Fim de jogo!</h2><div class="bigcode" id="myFinalScore">0</div><p id="myFinalText" style="text-align:center"></p><p class="muted" style="text-align:center">Confira sua colocação na tela do professor.</p>
+</section>
+</main><footer>Desafio da Língua Portuguesa • Jogo educativo</footer>
+<script>
+const questions=[
+{q:"Qual palavra está escrita corretamente?",a:["Exessão","Exceção","Eceção","Excessão"],c:1},
+{q:"Qual sinal de pontuação usamos para fazer uma pergunta?",a:["Ponto final (.)","Vírgula (,)","Ponto de interrogação (?)","Ponto de exclamação (!)"],c:2},
+{q:"Qual é o sinônimo da palavra “alegre”?",a:["Triste","Feliz","Bravo","Cansado"],c:1},
+{q:"Por que Lucas levou o guarda-chuva?",a:["Porque estava fazendo calor.","Porque queria brincar.","Porque havia previsão de chuva.","Porque estava indo à praia."],c:2},
+{q:"Na frase “A menina cuidadosa guardou os livros”, qual palavra indica uma característica da menina?",a:["Menina","Guardou","Livros","Cuidadosa"],c:3},
+{q:"Qual frase está escrita corretamente?",a:["Os aluno chegou cedo.","Os alunos chegaram cedo.","Os alunos chegou cedo.","O alunos chegaram cedo."],c:1},
+{q:"Qual é o plural da palavra “cidadão”?",a:["Cidadões","Cidadães","Cidadãos","Cidadãoses"],c:2},
+{q:"Quais sinais podem ser usados para finalizar uma frase?",a:["Ponto final (.)","Ponto de interrogação (?)","Ponto de exclamação (!)","Todas as alternativas anteriores."],c:3},
+{q:"A vírgula deve ser usada normalmente entre o sujeito e o verbo.",a:["Verdadeiro","Falso"],c:1},
+{q:"Os substantivos são palavras que dão nome a pessoas, lugares, animais, objetos e sentimentos.",a:["Verdadeiro","Falso"],c:0}
+];
+let peer=null,hostConn=null,connections=[],players={},room="",role="",qIndex=0,timer=null,seconds=20,answered={},revealed=false,selected=null,myId="",myName="",myScore=0,myCorrect=0;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));$(id).classList.remove("hidden")}
+function code(){return String(Math.floor(100000+Math.random()*900000))}
+function send(conn,data){try{conn.send(data)}catch(e){}}
+function broadcast(data){connections.forEach(c=>{if(c.open)send(c,data)})}
+function createRoom(){
+ role="host";room=code();$("hostStatus").textContent="Conectando à sala...";
+ peer=new Peer("quiz-lp-"+room);
+ peer.on("open",()=>{$("displayCode").textContent=room;show("hostLobby");$("hostStatus").textContent=""});
+ peer.on("connection",conn=>{connections.push(conn);conn.on("data",d=>hostMessage(conn,d));conn.on("open",()=>{});conn.on("close",()=>{connections=connections.filter(x=>x!==conn);renderLobby()})});
+ peer.on("error",e=>{$("hostStatus").textContent="Não foi possível abrir a sala. Tente novamente em instantes. ("+e.type+")"});
+}
+function hostMessage(conn,d){
+ if(d.type==="join"){let id=conn.peer;players[id]={id,name:String(d.name||"Jogador").slice(0,20),score:0,correct:0,answered:0};send(conn,{type:"welcome",room, name:players[id].name});renderLobby()}
+ if(d.type==="answer"&&role==="host"&&!revealed&&d.index===qIndex&&!answered[conn.peer]){
+  answered[conn.peer]=true;let p=players[conn.peer];if(p){p.answered++;if(d.choice===questions[qIndex].c){let pts=1000+Math.max(0,seconds)*100;p.score+=pts;p.correct++} }
+  $("answeredCount").textContent=Object.keys(answered).length;$("hostFeedback").textContent=Object.keys(answered).length+" de "+Object.keys(players).length+" respostas recebidas";
+  updateBoard();
+  if(Object.keys(answered).length>=Object.keys(players).length&&Object.keys(players).length>0)revealQuestion();
+ }
+}
+function renderLobby(){$("playerCount").textContent=Object.keys(players).length;$("hostPlayers").textContent=Object.keys(players).length;$("lobbyNames").innerHTML=Object.values(players).map(p=>"• "+escapeHtml(p.name)).join("<br>")||"Aguardando jogadores..."}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function joinRoom(){
+ myName=$("playerName").value.trim();room=$("roomCode").value.trim();if(!myName||!/^\d{6}$/.test(room)){$("joinStatus").textContent="Digite seu nome e o código de 6 números.";return}
+ role="player";$("joinStatus").textContent="Conectando...";
+ peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("quiz-lp-"+room,{reliable:true});hostConn.on("open",()=>{send(hostConn,{type:"join",name:myName});$("playerRoom").textContent=room;$("playerWelcome").textContent="Boa sorte, "+myName+"!";show("playerLobby");$("joinStatus").textContent=""});hostConn.on("data",playerMessage);hostConn.on("error",()=>{$("joinStatus").textContent="Falha na conexão. Confira o código."});hostConn.on("close",()=>{$("playerFeedback").textContent="A conexão com a sala foi encerrada."})});
+ peer.on("error",e=>{$("joinStatus").textContent="Erro de conexão: "+e.type+". Confira sua internet e tente novamente."});
+}
+function startGame(){if(!Object.keys(players).length){alert("Aguarde pelo menos um participante entrar.");return}qIndex=0;showHostQuestion()}
+function showHostQuestion(){
+ if(qIndex>=questions.length){finishGame();return}
+ revealed=false;answered={};seconds=20;let q=questions[qIndex];$("hostProgress").textContent=`PERGUNTA ${qIndex+1} DE 10`;$("hostRound").textContent=`${qIndex+1}/10`;$("hostQuestion").textContent=q.q;$("hostAnswers").innerHTML=q.a.map((a,i)=>`<div class="answer"><span class="letter">${"ABCD"[i]}</span>${escapeHtml(a)}</div>`).join("");$("answeredCount").textContent="0";$("hostFeedback").textContent="Aguardando respostas...";$("revealBtn").disabled=false;$("revealBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");show("hostGame");broadcast({type:"question",index:qIndex,q:q.q,a:q.a,seconds:20});tickHost();
+}
+function tickHost(){clearInterval(timer);updateTimer();timer=setInterval(()=>{seconds--;updateTimer();if(seconds<=0)revealQuestion()},1000)}
+function updateTimer(){let pct=Math.max(0,seconds/20*100);$("hostTimer").textContent=seconds+"s";$("hostBar").style.width=pct+"%"}
+function revealQuestion(){
+ if(revealed)return;revealed=true;clearInterval(timer);$("revealBtn").disabled=true;let correct=questions[qIndex].c;
+ [...$("hostAnswers").children].forEach((el,i)=>{if(i===correct)el.classList.add("correct")});
+ $("hostFeedback").textContent="Resposta correta: "+questions[qIndex].a[correct];$("nextBtn").classList.remove("hidden");$("revealBtn").classList.add("hidden");broadcast({type:"reveal",correct,board:boardData()});updateBoard();
+}
+function nextQuestion(){qIndex++;showHostQuestion()}
+function boardData(){return Object.values(players).sort((a,b)=>b.score-a.score).map(p=>({name:p.name,score:p.score,correct:p.correct}))}
+function updateBoard(){broadcast({type:"board",board:boardData()})}
+function playerMessage(d){
+ if(d.type==="welcome")return;
+ if(d.type==="question"){selected=null;$("playerProgress").textContent=`PERGUNTA ${d.index+1} DE 10`;$("playerQuestion").textContent=d.q;$("playerAnswers").innerHTML=d.a.map((a,i)=>`<button class="answer" onclick="chooseAnswer(${i},this)"><span class="letter">${"ABCD"[i]}</span>${escapeHtml(a)}</button>`).join("");$("playerFeedback").textContent="Escolha sua resposta!";$("playerTimer").textContent=d.seconds+"s";$("playerBar").style.width="100%";show("playerGame");let s=d.seconds;clearInterval(timer);timer=setInterval(()=>{s--;$("playerTimer").textContent=s+"s";$("playerBar").style.width=(s/20*100)+"%";if(s<=0)clearInterval(timer)},1000)}
+ if(d.type==="reveal"){clearInterval(timer);[...$("playerAnswers").children].forEach((el,i)=>{el.disabled=true;if(i===d.correct)el.classList.add("correct");else if(i===selected)el.classList.add("wrong")});$("playerFeedback").textContent=selected===d.correct?"✅ Correto!":selected===null?"⏰ Tempo esgotado!":"❌ Não foi dessa vez.";let me=d.board.find(p=>p.name===myName);if(me){myScore=me.score;myCorrect=me.correct;$("myScore").textContent=myScore}}
+ if(d.type==="board"){let me=d.board.find(p=>p.name===myName);if(me){myScore=me.score;myCorrect=me.correct;$("myScore").textContent=myScore}}
+ if(d.type==="finish"){show("playerResults");$("myFinalScore").textContent=myScore+" pontos";$("myFinalText").textContent=`Você acertou ${myCorrect} de 10 perguntas. Parabéns pela participação!`}
+}
+function chooseAnswer(i,el){if(selected!==null)return;selected=i;[...$("playerAnswers").children].forEach(b=>b.disabled=true);el.classList.add("selected");$("playerFeedback").textContent="Resposta enviada! Aguarde o resultado.";send(hostConn,{type:"answer",index:parseInt($("playerProgress").textContent.match(/\d+/)[0])-1,choice:i})}
+function finishGame(){clearInterval(timer);let b=boardData();$("podium").textContent=b.length?`🥇 ${b[0].name} • ${b[0].score} pts`:"Partida encerrada";$("finalRows").innerHTML=b.map((p,i)=>`<tr><td class="ranknum">${i+1}</td><td>${escapeHtml(p.name)}</td><td><b>${p.score}</b></td><td>${p.correct}/10</td></tr>`).join("");show("hostResults");broadcast({type:"finish"})}
+</script></body></html>
